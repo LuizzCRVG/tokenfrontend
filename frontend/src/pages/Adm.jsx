@@ -1,0 +1,58 @@
+import { useState, useEffect } from "react";
+import axios from "axios";
+import "../styles/Adm.css"
+import "../styles/global.css"
+
+const API = import.meta.env.VITE_API_URL;
+
+export default function Adm() {
+
+    const [login, setLogin] = useState("");
+    const [senha, setSenha] = useState("");
+
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            alert("Acesso negado!");
+            window.location.href = "/";
+        }
+    }, []);
+
+    const cadastrar = async() => {
+        try{
+            const token = localStorage.getItem("token");
+            
+            await axios.post(
+                `${API}/register`,
+                { login, senha },
+                { headers: {
+                 Authorization: `Bearer ${token}` 
+                } 
+            }
+            );
+            alert("Usuário cadastrado com sucesso!");
+        } catch {
+            alert("Erro ao cadastrar usuário.");
+        }
+    };
+    return(
+        <div style={{padding: 20}}>
+            <h2>Área administrativa</h2>
+
+            <h3>Cadastrar novo usuário</h3>
+            <input
+            placeholder="Login"
+            onChange={e => setLogin(e.target.value)}
+            />
+            <br />
+            <input
+            placeholder="Senha"
+            type="password"
+            onChange={e => setSenha(e.target.value)}
+            />
+            <br />
+            <button onClick={cadastrar}>Cadastrar</button>
+        </div>
+    );
+}
